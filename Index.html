@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Logic Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #fff;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .grid-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.2);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 87, 108, 0.5);
+        }
+
+        .result-box {
+            background: rgba(102, 126, 234, 0.2);
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b6b 0%, #ffd93d 50%, #6bcf7f 100%);
+            transition: width 0.3s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            opacity: 0.7;
+            margin-top: 3px;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .game-cell {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-weight: 700;
+        }
+
+        .game-cell:hover {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .game-cell.x {
+            color: #667eea;
+        }
+
+        .game-cell.o {
+            color: #f5576c;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="page-title">🧠 Advanced Logic Hub</h1>
+
+    <div class="grid-container">
+        <!-- Password Strength Checker -->
+        <div class="card">
+            <h2 class="card-title">🔐 Password Strength</h2>
+            <input type="text" class="input-field" id="passwordInput" placeholder="Enter password..." oninput="checkPasswordStrength()">
+            <div class="strength-bar">
+                <div class="strength-fill" id="strengthFill"></div>
+            </div>
+            <div class="result-box" id="passwordResult">Enter a password to check strength</div>
+            <div class="stats-grid">
+                <div class="stat">
+                    <span class="stat-label">Length</span>
+                    <span class="stat-number" id="passwordLength">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Strength</span>
+                    <span class="stat-number" id="strengthScore">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Analyzer -->
+        <div class="card">
+            <h2 class="card-title">📝 Text Analyzer</h2>
+            <textarea class="input-field" id="textInput" placeholder="Paste your text here..." style="height: 120px; resize: none;" oninput="analyzeText()"></textarea>
+            <div class="stats-grid">
+                <div class="stat">
+                    <span class="stat-label">Words</span>
+                    <span class="stat-number" id="wordCount">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Characters</span>
+                    <span class="stat-number" id="charCount">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Read Time</span>
+                    <span class="stat-number" id="readTime">0s</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Avg Word</span>
+                    <span class="stat-number" id="avgWord">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Random Generator -->
+        <div class="card">
+            <h2 class="card-title">🎲 Random Generator</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                <input type="number" class="input-field" id="minNum" placeholder="Min" value="1" style="margin-bottom: 0;">
+                <input type="number" class="input-field" id="maxNum" placeholder="Max" value="100" style="margin-bottom: 0;">
+            </div>
+            <button class="btn btn-primary" onclick="generateRandom()">Generate</button>
+            <button class="btn btn-secondary" onclick="generateMultiple()">Generate 5</button>
+            <div class="result-box" id="randomResult">Click to generate numbers</div>
+        </div>
+
+        <!-- Tic Tac Toe vs AI -->
+        <div class="card">
+            <h2 class="card-title">⭕ Tic Tac Toe vs AI</h2>
+            <div class="game-grid" id="gameBoard"></div>
+            <button class="btn btn-primary" onclick="resetGame()">New Game</button>
+            <div class="result-box" id="gameStatus">You are X. Make your move!</div>
+        </div>
+
+        <!-- Fibonacci Sequence -->
+        <div class="card">
+            <h2 class="card-title">🔢 Fibonacci Sequence</h2>
+            <input type="number" class="input-field" id="fibNumber" placeholder="Enter position (1-20)" min="1" max="20" value="10">
+            <button class="btn btn-primary" onclick="generateFibonacci()">Generate</button>
+            <div class="result-box" id="fibResult" style="max-height: 150px; overflow-y: auto;">Click to generate sequence</div>
+        </div>
+
+        <!-- Prime Number Checker -->
+        <div class="card">
+            <h2 class="card-title">✨ Prime Checker</h2>
+            <input type="number" class="input-field" id="primeNumber" placeholder="Enter a number..." oninput="checkPrime()">
+            <div class="result-box" id="primeResult">Enter a number to check</div>
+            <button class="btn btn-secondary" onclick="findNextPrime()">Next Prime</button>
+            <div class="result-box" id="nextPrimeResult" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ========== PASSWORD STRENGTH CHECKER ==========
+        function checkPasswordStrength() {
+            const password = document.getElementById('passwordInput').value;
+            let strength = 0;
+            const patterns = {
+                lowercase: /[a-z]/,
+                uppercase: /[A-Z]/,
+                numbers: /[0-9]/,
+                special: /[!@#$%^&*(),.?":{}|<>]/
+            };
+
+            if (patterns.lowercase.test(password)) strength += 25;
+            if (patterns.uppercase.test(password)) strength += 25;
+            if (patterns.numbers.test(password)) strength += 25;
+            if (patterns.special.test(password)) strength += 25;
+
+            const lengthBonus = Math.min(password.length / 20 * 25, 25);
+            strength = Math.min(strength + lengthBonus, 100);
+
+            const fill = document.getElementById('strengthFill');
+            fill.style.width = strength + '%';
+
+            let strengthLabel = 'Weak';
+            let color = '#ff6b6b';
+            if (strength > 50) { strengthLabel = 'Fair'; color = '#ffd93d'; }
+            if (strength > 75) { strengthLabel = 'Strong'; color = '#6bcf7f'; }
+
+            document.getElementById('passwordResult').textContent = `Strength: ${strengthLabel}`;
+            document.getElementById('passwordResult').style.color = color;
+            document.getElementById('passwordLength').textContent = password.length;
+            document.getElementById('strengthScore').textContent = Math.round(strength) + '%';
+        }
+
+        // ========== TEXT ANALYZER ==========
+        function analyzeText() {
+            const text = document.getElementById('textInput').value;
+            const charCount = text.length;
+            const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const readTime = Math.ceil(wordCount / 200);
+            const avgWord = wordCount > 0 ? (charCount / wordCount).toFixed(1) : 0;
+
+            document.getElementById('charCount').textContent = charCount;
+            document.getElementById('wordCount').textContent = wordCount;
+            document.getElementById('readTime').textContent = readTime + 's';
+            document.getElementById('avgWord').textContent = avgWord;
+        }
+
+        // ========== RANDOM GENERATOR ==========
+        function generateRandom() {
+            const min = parseInt(document.getElementById('minNum').value) || 0;
+            const max = parseInt(document.getElementById('maxNum').value) || 100;
+            const random = Math.floor(Math.random() * (max - min + 1)) + min;
+            document.getElementById('randomResult').textContent = `🎯 ${random}`;
+        }
+
+        function generateMultiple() {
+            const min = parseInt(document.getElementById('minNum').value) || 0;
+            const max = parseInt(document.getElementById('maxNum').value) || 100;
+            const numbers = Array.from({ length: 5 }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+            document.getElementById('randomResult').textContent = `🎲 ${numbers.join(', ')}`;
+        }
+
+        // ========== TIC TAC TOE GAME ==========
+        let gameState = Array(9).fill(null);
+        let isPlayerX = true;
+
+        function initGame() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            gameState.forEach((_, i) => {
+                const cell = document.createElement('div');
+                cell.className = 'game-cell';
+                cell.onclick = () => makeMove(i);
+                board.appendChild(cell);
+            });
+            updateBoard();
+        }
+
+        function makeMove(index) {
+            if (gameState[index] || checkWinner()) return;
+            gameState[index] = 'X';
+            updateBoard();
+            if (!checkWinner()) {
+                setTimeout(aiMove, 500);
+            }
+        }
+
+        function aiMove() {
+            const empty = gameState
+                .map((v, i) => v === null ? i : null)
+                .filter(v => v !== null);
+            if (empty.length === 0) return;
+            const move = empty[Math.floor(Math.random() * empty.length)];
+            gameState[move] = 'O';
+            updateBoard();
+        }
+
+        function updateBoard() {
+            const cells = document.querySelectorAll('.game-cell');
+            cells.forEach((cell, i) => {
+                cell.textContent = gameState[i] || '';
+                cell.className = 'game-cell';
+                if (gameState[i] === 'X') cell.classList.add('x');
+                if (gameState[i] === 'O') cell.classList.add('o');
+            });
+
+            const winner = checkWinner();
+            if (winner) {
+                document.getElementById('gameStatus').textContent = winner === 'X' ? '🎉 You Won!' : '🤖 AI Won!';
+            } else if (gameState.every(v => v !== null)) {
+                document.getElementById('gameStatus').textContent = '🤝 It\'s a Draw!';
+            }
+        }
+
+        function checkWinner() {
+            const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            for (let line of lines) {
+                if (gameState[line[0]] && gameState[line[0]] === gameState[line[1]] && gameState[line[1]] === gameState[line[2]]) {
+                    return gameState[line[0]];
+                }
+            }
+            return null;
+        }
+
+        function resetGame() {
+            gameState = Array(9).fill(null);
+            document.getElementById('gameStatus').textContent = 'You are X. Make your move!';
+            initGame();
+        }
+
+        // ========== FIBONACCI SEQUENCE ==========
+        function generateFibonacci() {
+            const n = parseInt(document.getElementById('fibNumber').value) || 10;
+            const fib = [0, 1];
+            for (let i = 2; i < n; i++) {
+                fib.push(fib[i-1] + fib[i-2]);
+            }
+            document.getElementById('fibResult').textContent = fib.slice(0, n).join(', ');
+        }
+
+        // ========== PRIME CHECKER ==========
+        function isPrime(num) {
+            if (num <= 1) return false;
+            if (num <= 3) return true;
+            if (num % 2 === 0 || num % 3 === 0) return false;
+            for (let i = 5; i * i <= num; i += 6) {
+                if (num % i === 0 || num % (i + 2) === 0) return false;
+            }
+            return true;
+        }
+
+        function checkPrime() {
+            const num = parseInt(document.getElementById('primeNumber').value);
+            if (isNaN(num)) return;
+            const result = isPrime(num) ? `✨ ${num} is PRIME!` : `✘ ${num} is NOT prime`;
+            document.getElementById('primeResult').textContent = result;
+        }
+
+        function findNextPrime() {
+            const num = parseInt(document.getElementById('primeNumber').value) || 2;
+            let next = num + 1;
+            while (!isPrime(next)) next++;
+            document.getElementById('nextPrimeResult').textContent = `Next prime: ${next}`;
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            initGame();
+        });
+    </script>
+</body>
+</html>
